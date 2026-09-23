@@ -1,0 +1,10 @@
+{
+  "category": {"type": "choice", "instructions": "Which area does the email in `body` belong to?",
+    "criteria": {"work": "Job, school, projects, colleagues, clients", "finance": "Invoices, banking, payments, taxes, subscriptions",
+                 "personal": "Friends, family, private plans", "newsletter": "Newsletters, product updates, marketing",
+                 "account": "Login codes, password resets, security alerts, account notices", "other": "None of the above"}},
+  "needs_reply": {"type": "noul", "instructions": "Does the sender expect a personal reply from me?"},
+  "is_phishing": {"type": "noul", "instructions": "Is this email a phishing or scam attempt to steal money, credentials or personal data?"},
+  "urgency": {"type": "score", "instructions": "How urgent is the issue described in `body`?",
+    "criteria": ["No time pressure", "Needs attention this week", "Blocking issue or deadline within 48 hours"]}
+}

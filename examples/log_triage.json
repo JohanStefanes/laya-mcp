@@ -1,0 +1,7 @@
+{
+  "severity": {"type": "score", "instructions": "How severe is the event in this log line?",
+    "criteria": ["Informational, nothing wrong", "Warning, degraded but working", "Error, a request or job failed", "Critical, service down or data at risk"]},
+  "kind": {"type": "choice", "instructions": "What kind of problem does this log line describe?",
+    "criteria": {"none": "No problem", "network": "Timeouts, DNS, connection refused", "database": "Queries, locks, migrations, connection pool",
+                 "auth": "Tokens, permissions, login failures", "resource": "Memory, disk, CPU, rate limits", "code": "Exceptions, null values, type errors", "other": "Anything else"}}
+}

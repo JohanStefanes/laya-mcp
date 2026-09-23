@@ -1,0 +1,7 @@
+{
+  "topic": {"type": "choice", "instructions": "What is this note mainly about? (Replace these labels with your vault's own top-level tags.)",
+    "criteria": {"school": "BBW classes, assignments, exams", "dev": "Programming, projects, tools, code",
+                 "finance": "Money, investing, trading", "health": "Training, sleep, food, wellbeing",
+                 "ideas": "Ideas, plans, brainstorming", "journal": "Diary, reflections, daily notes", "reference": "Saved articles, how-tos, facts"}},
+  "actionable": {"type": "noul", "instructions": "Does the note contain an open task or something I still need to do?"}
+}

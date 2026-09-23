@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laya Live</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --panel: #ffffff; --ink: #1c1c1a; --muted: #6d6c66; --line: #e5e4de;
+    --ok: #1f8a5b; --ok-soft: #e3f3ea; --warn: #b8730a; --warn-soft: #fbf0dc;
+    --err: #c23b3b; --err-soft: #fbe6e6; --accent: #3a57d6; --accent-soft: #e7ebfb; --track: #ecebe6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111112; --panel: #1a1a1c; --ink: #ecebe6; --muted: #9b9a94; --line: #2c2c2f;
+      --ok: #45c089; --ok-soft: #173326; --warn: #e3a441; --warn-soft: #3a2c14;
+      --err: #ef6d6d; --err-soft: #3b1c1c; --accent: #8198ff; --accent-soft: #212a4a; --track: #2a2a2d;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111112; --panel: #1a1a1c; --ink: #ecebe6; --muted: #9b9a94; --line: #2c2c2f;
+    --ok: #45c089; --ok-soft: #173326; --warn: #e3a441; --warn-soft: #3a2c14;
+    --err: #ef6d6d; --err-soft: #3b1c1c; --accent: #8198ff; --accent-soft: #212a4a; --track: #2a2a2d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  .muted { color: var(--muted); }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0; }
+  .status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); }
+  .dot.busy { background: var(--ok); animation: pulse 0.9s ease-in-out infinite; }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--err); }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .tile .label { font-size: 12px; color: var(--muted); }
+  .tile .value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+  .list { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; width: 38px; flex: none; }
+  .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .result { display: flex; gap: 12px; flex: none; font-size: 13px; }
+  .result b { font-weight: 600; }
+  .result .low { color: var(--warn); }
+  .result .pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .run { flex: 1; min-width: 0; }
+  .bar { display: flex; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin-top: 6px; }
+  .bar span { height: 100%; transition: width 0.3s; }
+  .bar .a { background: var(--ok); } .bar .u { background: var(--warn); } .bar .e { background: var(--err); }
+  .bar .p { background: var(--accent); }
+  .small { font-size: 12px; color: var(--muted); }
+  .empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+  .empty code { background: var(--track); padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+
+  @media (max-width: 560px) {
+    .row { flex-wrap: wrap; }
+    .text { flex-basis: calc(100% - 60px); }
+    .result { padding-left: 50px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Laya</h1>
+    <span class="status" id="status"><span class="dot"></span><span>connecting…</span></span>
+  </header>
+
+  <section class="stats">
+    <div class="tile"><div class="label">Decided</div><div class="value" id="s-n">0</div></div>
+    <div class="tile"><div class="label">Needs review</div><div class="value" id="s-unc">0</div></div>
+    <div class="tile"><div class="label">Speed</div><div class="value" id="s-lat">–</div></div>
+  </section>
+
+  <h2>Recent</h2>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+const DEFAULT_THRESHOLD = 0.8;  // what laya_classify_files uses without a profile
+const SHOW = 15;
+
+let offset = null, polledOk = false, lastEventAt = 0;
+const entries = [];           // newest last: single calls, errors, and one entry per bulk run
+const runs = new Map();
+const latencies = [];
+const model = {};
+const totals = { n: 0, review: 0 };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = p => Math.round(p * 100) + "%";
+
+function needsReview(ev) {
+  if (ev.kind === "item") return !ev.auto;
+  return ev.truncated || Object.values(ev.answers || {}).some(a => a.p_top < DEFAULT_THRESHOLD);
+}
+
+function ingest(ev) {
+  switch (ev.kind) {
+    case "model_loading": model.state = "loading"; return;
+    case "model_loaded": Object.assign(model, { state: "loaded", device: ev.device }); return;
+    case "run_start": {
+      const r = { kind: "run", ts: ev.ts, task: ev.task, items: ev.items, done: 0, auto: 0, review: 0, errors: 0 };
+      runs.set(ev.run, r); entries.push(r); return;
+    }
+    case "run_progress": case "item": case "item_error": {
+      const r = runs.get(ev.run);
+      if (r) {
+        r.done = Math.max(r.done, ev.i);
+        if (ev.kind === "item") ev.auto ? r.auto++ : r.review++;
+        if (ev.kind === "item_error") r.errors++;
+      }
+      if (ev.kind === "item") count(ev);
+      return;
+    }
+    case "run_end": {
+      const r = runs.get(ev.run);
+      if (r) Object.assign(r, { ended: true, seconds: ev.seconds, done: ev.items });
+      return;
+    }
+    case "decide": count(ev); entries.push(ev); return;
+    case "error": entries.push(ev); return;
+  }
+}
+
+function count(ev) {
+  model.state = "loaded";
+  totals.n++;
+  if (needsReview(ev)) totals.review++;
+  if (ev.latency_ms != null) { latencies.push(ev.latency_ms); if (latencies.length > 200) latencies.shift(); }
+}
+
+function rowHtml(e) {
+  const time = `<span class="time">${esc((e.ts || "").slice(11, 16))}</span>`;
+  if (e.kind === "run") {
+    const n = e.items || 1, w = x => (100 * x / n).toFixed(1) + "%";
+    const bar = e.task === "calibrate"
+      ? `<span class="p" style="width:${w(e.done)}"></span>`
+      : `<span class="a" style="width:${w(e.auto)}"></span><span class="u" style="width:${w(e.review)}"></span><span class="e" style="width:${w(e.errors)}"></span>`;
+    const what = e.task === "calibrate" ? "Calibrating" : "Batch";
+    const detail = e.task === "calibrate" ? `${e.done} / ${e.items}`
+      : `${e.auto} confident · ${e.review} to review${e.errors ? ` · ${e.errors} errors` : ""}`;
+    return `<div class="row">${time}<div class="run">
+      <div>${what} of ${e.items} items <span class="small">${e.ended ? `done in ${e.seconds}s` : `${e.done} / ${e.items}…`}</span></div>
+      <div class="bar">${bar}</div><div class="small" style="margin-top:4px">${detail}</div></div></div>`;
+  }
+  if (e.kind === "error") {
+    return `<div class="row">${time}<span class="dot err"></span><span class="text" title="${esc(e.error)}">${esc(e.error)}</span></div>`;
+  }
+  const review = needsReview(e);
+  const result = Object.values(e.answers || {}).map(a =>
+    `<span><b class="${a.p_top < DEFAULT_THRESHOLD ? "low" : ""}">${esc(a.decision)}</b> <span class="pct">${pct(a.p_top)}</span></span>`).join("");
+  return `<div class="row">${time}<span class="dot ${review ? "warn" : "ok"}" title="${review ? "needs review" : "confident"}"></span>
+    <span class="text" title="${esc(e.snippet)}">${esc(e.snippet)}</span><span class="result">${result}</span></div>`;
+}
+
+function render() {
+  const recent = entries.slice(-SHOW).reverse();
+  $("list").innerHTML = recent.map(rowHtml).join("") ||
+    `<div class="empty">Nothing yet. Laya calls from Claude or <code>laya-run</code> show up here.</div>`;
+  $("s-n").textContent = totals.n;
+  $("s-unc").textContent = totals.review;
+  const s = latencies.slice().sort((a, b) => a - b);
+  $("s-lat").textContent = s.length ? Math.round(s[Math.floor(s.length / 2)]) + " ms" : "–";
+
+  const busy = Date.now() - lastEventAt < 2000 || [...runs.values()].some(r => !r.ended);
+  const [dot, label] = !polledOk ? ["err", "dashboard server stopped"]
+    : model.state === "loading" ? ["busy", "loading model…"]
+    : busy ? ["busy", "working"]
+    : ["ok", model.state === "loaded" ? `ready${model.device ? " · " + model.device : ""}` : "waiting"];
+  $("status").innerHTML = `<span class="dot ${dot}"></span><span>${esc(label)}</span>`;
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/events" + (offset == null ? "" : "?offset=" + offset), { cache: "no-store" });
+    const body = await res.json();
+    if (offset != null && body.events.length) lastEventAt = Date.now();
+    offset = body.offset; polledOk = true;
+    body.events.forEach(ingest);
+  } catch (e) { polledOk = false; }
+  render();
+  setTimeout(poll, 1000);
+}
+poll();
+</script>
+</body>
+</html>

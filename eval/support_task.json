@@ -1,0 +1,9 @@
+{
+  "instructions": "Which team should handle this support message?",
+  "criteria": {
+    "billing": "Payments, invoices, refunds, subscription changes",
+    "technical": "Bugs, errors, integrations, performance problems",
+    "sales": "Pricing questions, plan comparisons, buying more seats",
+    "account": "Login, password, profile, account access or deletion"
+  }
+}

@@ -1,0 +1,40 @@
+{"text": "I was charged twice for my March invoice, please refund one of them.", "labels": {"team": "billing"}}
+{"text": "The Stripe integration keeps failing with a 500 error since yesterday.", "labels": {"team": "technical"}}
+{"text": "What's the difference between the Pro and Business plans?", "labels": {"team": "sales"}}
+{"text": "I can't log in, the reset password email never arrives.", "labels": {"team": "account"}}
+{"text": "How do I cancel my subscription before the next renewal?", "labels": {"team": "billing"}}
+{"text": "Your dashboard takes 30 seconds to load every page.", "labels": {"team": "technical"}}
+{"text": "We want to add 40 seats for our new team, can we get a volume discount?", "labels": {"team": "sales"}}
+{"text": "Please delete my account and all associated data.", "labels": {"team": "account"}}
+{"text": "My card was declined but the bank says everything is fine.", "labels": {"team": "billing"}}
+{"text": "The API returns malformed JSON when a field contains emoji.", "labels": {"team": "technical"}}
+{"text": "Do you offer discounts for non-profits?", "labels": {"team": "sales"}}
+{"text": "I need to change the email address on my profile.", "labels": {"team": "account"}}
+{"text": "Can I switch from monthly to annual billing and get prorated?", "labels": {"team": "billing"}}
+{"text": "Webhooks stopped firing after I rotated my API key.", "labels": {"team": "technical"}}
+{"text": "Is there an enterprise plan with SSO and an SLA?", "labels": {"team": "sales"}}
+{"text": "Someone else logged into my account from another country.", "labels": {"team": "account"}}
+{"text": "I upgraded but I'm still seeing the free plan limits and got charged anyway.", "labels": {"team": "billing"}}
+{"text": "Two-factor codes from your app are always rejected as invalid.", "labels": {"team": "account"}}
+{"text": "Thinking about moving from your competitor, how does your pricing compare for 200 users?", "labels": {"team": "sales"}}
+{"text": "Exports to CSV cut off after 10,000 rows.", "labels": {"team": "technical"}}
+{"text": "Mir wurde die Märzrechnung doppelt belastet, bitte eine Zahlung erstatten.", "labels": {"team": "billing"}}
+{"text": "Die Stripe-Integration schlägt seit gestern mit Fehler 500 fehl.", "labels": {"team": "technical"}}
+{"text": "Was ist der Unterschied zwischen dem Pro- und dem Business-Tarif?", "labels": {"team": "sales"}}
+{"text": "Ich kann mich nicht einloggen, die Passwort-Mail kommt nie an.", "labels": {"team": "account"}}
+{"text": "Wie kündige ich mein Abo vor der nächsten Verlängerung?", "labels": {"team": "billing"}}
+{"text": "Das Dashboard braucht bei jeder Seite 30 Sekunden zum Laden.", "labels": {"team": "technical"}}
+{"text": "Wir möchten 40 Lizenzen für unser neues Team, gibt es Mengenrabatt?", "labels": {"team": "sales"}}
+{"text": "Bitte löscht mein Konto und alle zugehörigen Daten.", "labels": {"team": "account"}}
+{"text": "Meine Karte wurde abgelehnt, aber die Bank sagt, alles sei in Ordnung.", "labels": {"team": "billing"}}
+{"text": "Die API liefert kaputtes JSON, wenn ein Feld Emojis enthält.", "labels": {"team": "technical"}}
+{"text": "Gibt es Rabatte für gemeinnützige Vereine?", "labels": {"team": "sales"}}
+{"text": "Ich muss die E-Mail-Adresse in meinem Profil ändern.", "labels": {"team": "account"}}
+{"text": "Kann ich von monatlicher auf jährliche Zahlung wechseln, anteilig verrechnet?", "labels": {"team": "billing"}}
+{"text": "Seit ich den API-Schlüssel rotiert habe, feuern keine Webhooks mehr.", "labels": {"team": "technical"}}
+{"text": "Gibt es einen Enterprise-Tarif mit SSO und SLA?", "labels": {"team": "sales"}}
+{"text": "Jemand hat sich aus einem anderen Land in mein Konto eingeloggt.", "labels": {"team": "account"}}
+{"text": "Ich habe upgegradet, sehe aber noch die Limits des Gratis-Tarifs und wurde trotzdem belastet.", "labels": {"team": "billing"}}
+{"text": "Die Zwei-Faktor-Codes aus eurer App werden immer als ungültig abgelehnt.", "labels": {"team": "account"}}
+{"text": "Wir überlegen, vom Konkurrenten zu wechseln – wie sieht euer Preis für 200 Nutzer aus?", "labels": {"team": "sales"}}
+{"text": "CSV-Exporte brechen nach 10.000 Zeilen ab.", "labels": {"team": "technical"}}

@@ -1,0 +1,30 @@
+[project]
+name = "laya-mcp"
+version = "0.1.0"
+description = "Laya (local calibrated classifier) as an MCP server and CLI for Claude Code"
+readme = "README.md"
+authors = [
+    { name = "JohanStefanes", email = "johan.stefanes@lernende.bbw.ch" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub>=0.24",
+    "laya==0.3.5",
+    "mcp>=2.2,<3",
+    "pyyaml>=6",
+    "torch>=2.4",
+    "transformers>=4.48,<5",
+]
+
+[project.scripts]
+laya-mcp = "laya_mcp.server:main"
+laya-run = "laya_mcp.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.13,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]

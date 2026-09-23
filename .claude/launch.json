@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "laya-dashboard",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "laya-run", "dashboard", "--no-open"],
+      "port": 8765
+    }
+  ]
+}
